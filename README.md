@@ -13,11 +13,33 @@ pip install mido
 
 ## Usage
 
+### CLI (command-line)
+
 ```bash
 python fantom_g8_studio.py
 ```
 
 The script displays available MIDI ports. Enter the port name (e.g. `Fantom-G MIDI IN`) to connect. A demo sequence will play, followed by interactive mode.
+
+### GUI (basic)
+
+```bash
+python fantom_g8_studio_gui.py
+```
+
+Opens a graphical interface for:
+
+- Selecting the MIDI output port and connecting
+- Configuring and loading patches per channel (Studio Mode)
+- Playing and stopping MIDI files
+
+### GUI v2.0 (full-featured)
+
+```bash
+python fantom_g8_v2.py
+```
+
+Extended GUI with all 16 MIDI channels, per-channel volume/pan/reverb sliders, loop playback, tempo control, and save/load configuration to `fantom_config.json`.
 
 ## Interactive mode
 
