@@ -4,11 +4,11 @@ from typing import Dict, Optional, List
 
 class FantomGStudioController:
     def __init__(self, port_name: str):
-        """Initialiseer MIDI-uitgang naar de Fantom-G8"""
+        """Initialize MIDI output to the Fantom-G8"""
         self.port = mido.open_output(port_name)
-        print(f"✅ Verbonden met: {port_name}")
-        
-        # Veelgebruikte CC mapping (volledig overzicht)
+        print(f"✅ Connected to: {port_name}")
+
+        # Commonly used CC mapping (full overview)
         self.cc_map: Dict[str, int] = {
             "modulation": 1, "volume": 7, "pan": 10, "expression": 11,
             "sustain": 64, "portamento": 65, "resonance": 71,
@@ -17,24 +17,24 @@ class FantomGStudioController:
         }
 
     def close(self):
-        """Sluit MIDI-poort"""
+        """Close MIDI port"""
         self.port.close()
-        print("🔌 MIDI-poort gesloten.")
+        print("🔌 MIDI port closed.")
 
     def send_cc(self, channel: int, control: int, value: int):
-        """Stuur Control Change (0-127)"""
+        """Send Control Change (0-127)"""
         ch = channel - 1
         msg = mido.Message('control_change', channel=ch, control=control, value=value)
         self.port.send(msg)
 
     def select_patch(self, channel: int, msb: int, lsb: int, pc: int):
-        """Selecteer patch (Bank Select + Program Change)"""
+        """Select patch (Bank Select + Program Change)"""
         self.send_cc(channel, 0, msb)   # Bank MSB
         self.send_cc(channel, 32, lsb)  # Bank LSB
         ch = channel - 1
         msg = mido.Message('program_change', channel=ch, program=pc)
         self.port.send(msg)
-        print(f"🎹 Patch geselecteerd op kanaal {channel}: MSB={msb} LSB={lsb} PC={pc}")
+        print(f"🎹 Patch selected on channel {channel}: MSB={msb} LSB={lsb} PC={pc}")
 
     def note_on(self, channel: int, note: int, velocity: int = 100):
         """Note On"""
@@ -49,7 +49,7 @@ class FantomGStudioController:
         self.port.send(msg)
 
     def play_chord(self, channel: int, notes: List[int], velocity: int = 100, duration: float = 1.0):
-        """Speel een akkoord (simultaan)"""
+        """Play a chord (simultaneously)"""
         for note in notes:
             self.note_on(channel, note, velocity)
         time.sleep(duration)
@@ -57,7 +57,7 @@ class FantomGStudioController:
             self.note_off(channel, note)
 
     def pitch_bend(self, channel: int, value: int = 8192):
-        """Pitch Bend (0-16383, 8192 = midden)"""
+        """Pitch Bend (0-16383, 8192 = center)"""
         ch = channel - 1
         msg = mido.Message('pitchwheel', channel=ch, pitch=value)
         self.port.send(msg)
@@ -69,15 +69,15 @@ class FantomGStudioController:
         self.port.send(msg)
 
     def set_control(self, channel: int, name: str, value: int):
-        """Handige named CC (bijv. 'volume', 'cutoff')"""
+        """Named CC shorthand (e.g. 'volume', 'cutoff')"""
         if name in self.cc_map:
             self.send_cc(channel, self.cc_map[name], value)
-            print(f"📊 {name.capitalize()} op kanaal {channel} → {value}")
+            print(f"📊 {name.capitalize()} on channel {channel} → {value}")
         else:
-            print(f"⚠️ Onbekende CC: {name}")
+            print(f"⚠️ Unknown CC: {name}")
 
     def all_notes_off(self, channel: Optional[int] = None):
-        """All Notes Off (per kanaal of alle 16)"""
+        """All Notes Off (per channel or all 16)"""
         if channel:
             self.send_cc(channel, 123, 0)
         else:
@@ -86,50 +86,50 @@ class FantomGStudioController:
         print("🔇 All Notes Off")
 
     def set_all_parts(self, volume: int = 100, pan: int = 64):
-        """Snel alle parts instellen"""
+        """Quickly configure all parts"""
         for ch in range(1, 17):
             self.set_control(ch, "volume", volume)
             self.set_control(ch, "pan", pan)
 
 
-# ====================== CONFIGURATIE & VOORBEELDEN ======================
+# ====================== CONFIGURATION & EXAMPLES ======================
 if __name__ == "__main__":
-    # === 1. MIDI-poort kiezen ===
-    print("Beschikbare MIDI-uitgangen:")
+    # === 1. Choose MIDI port ===
+    print("Available MIDI outputs:")
     print(mido.get_output_names())
-    port_name = input("Voer de exacte poortnaam in (bijv. 'Fantom-G MIDI IN'): ").strip()
-    
+    port_name = input("Enter the exact port name (e.g. 'Fantom-G MIDI IN'): ").strip()
+
     fantom = FantomGStudioController(port_name)
 
-    # === 2. Voorbeeld patches (vervang door jouw eigen waarden uit Patch List!) ===
-    # Voorbeeldwaarden – kijk op je Fantom-G8 in Patch List!
+    # === 2. Example patches (replace with your own values from the Patch List!) ===
+    # Example values – check your Fantom-G8 Patch List!
     patches = {
-        1: {"name": "Grand Piano", "msb": 87, "lsb": 64, "pc": 0},      # Kanaal 1
-        2: {"name": "Strings Ensemble", "msb": 87, "lsb": 64, "pc": 48}, # Kanaal 2
-        3: {"name": "Electric Bass", "msb": 87, "lsb": 64, "pc": 32},    # Kanaal 3
-        4: {"name": "Standard Kit", "msb": 86, "lsb": 0, "pc": 0},       # Kanaal 10 (drums)
-        5: {"name": "Warm Pad", "msb": 87, "lsb": 65, "pc": 80}          # Kanaal 5
+        1: {"name": "Grand Piano",       "msb": 87, "lsb": 64, "pc": 0},   # Channel 1
+        2: {"name": "Strings Ensemble",  "msb": 87, "lsb": 64, "pc": 48},  # Channel 2
+        3: {"name": "Electric Bass",     "msb": 87, "lsb": 64, "pc": 32},  # Channel 3
+        4: {"name": "Standard Kit",      "msb": 86, "lsb": 0,  "pc": 0},   # Channel 10 (drums)
+        5: {"name": "Warm Pad",          "msb": 87, "lsb": 65, "pc": 80}   # Channel 5
     }
 
-    # === 3. Instrumenten laden in Studio Mode ===
-    print("\n🔧 Instrumenten laden...")
+    # === 3. Load instruments in Studio Mode ===
+    print("\n🔧 Loading instruments...")
     for ch, data in patches.items():
         fantom.select_patch(ch, data["msb"], data["lsb"], data["pc"])
         fantom.set_control(ch, "volume", 110)
-        fantom.set_control(ch, "pan", 64 if ch != 4 else 0)  # drums iets links
-        time.sleep(0.05)  # kleine pauze voor stabiliteit
+        fantom.set_control(ch, "pan", 64 if ch != 4 else 0)  # drums slightly left
+        time.sleep(0.05)  # small pause for stability
 
-    # Extra globale instellingen
-    fantom.set_all_parts(volume=100)  # alle parts op 100%
+    # Extra global settings
+    fantom.set_all_parts(volume=100)  # all parts at 100%
 
-    # === 4. DEMO: simultaan afspelen ===
-    print("\n🎵 DEMO starten (piano + strings + bass + drums + pad)...")
+    # === 4. DEMO: simultaneous playback ===
+    print("\n🎵 Starting DEMO (piano + strings + bass + drums + pad)...")
     fantom.play_chord(1, [60, 64, 67], velocity=110, duration=2.0)   # Piano C-maj
     fantom.play_chord(2, [55, 59, 62], velocity=90, duration=2.0)    # Strings
     fantom.note_on(3, 36, 100)                                       # Bass low note
     time.sleep(0.5)
     fantom.note_off(3, 36)
-    
+
     # Drums (kick + snare)
     for _ in range(4):
         fantom.note_on(4, 36, 120)  # Kick
@@ -139,15 +139,15 @@ if __name__ == "__main__":
         time.sleep(0.2)
         fantom.note_off(4, 38)
 
-    fantom.play_chord(5, [72, 76, 79], velocity=80, duration=4.0)    # Pad hoog
+    fantom.play_chord(5, [72, 76, 79], velocity=80, duration=4.0)    # Pad high
 
     fantom.all_notes_off()
 
-    # === 5. INTERACTIEVE MODUS ===
-    print("\n🎹 Interactieve modus gestart!")
-    print("Commando's: note <kanaal> <noot> <velocity>   |   chord <kanaal> <noot1,noot2,...> <duur>")
-    print("            cc <kanaal> <naam> <waarde>        |   exit")
-    print("Voorbeeld: note 1 60 110   of   chord 2 60,64,67 2.0")
+    # === 5. INTERACTIVE MODE ===
+    print("\n🎹 Interactive mode started!")
+    print("Commands: note <channel> <note> <velocity>   |   chord <channel> <note1,note2,...> <duration>")
+    print("          cc <channel> <name> <value>         |   exit")
+    print("Example: note 1 60 110   or   chord 2 60,64,67 2.0")
 
     while True:
         try:
@@ -159,7 +159,7 @@ if __name__ == "__main__":
             if parts[0] == "note" and len(parts) >= 4:
                 ch, note, vel = int(parts[1]), int(parts[2]), int(parts[3])
                 fantom.note_on(ch, note, vel)
-                time.sleep(0.1)  # korte hold
+                time.sleep(0.1)  # short hold
                 fantom.note_off(ch, note)
 
             elif parts[0] == "chord" and len(parts) >= 4:
@@ -173,10 +173,10 @@ if __name__ == "__main__":
                 fantom.set_control(ch, name, val)
 
             else:
-                print("Onbekend commando. Probeer 'note', 'chord' of 'cc'.")
+                print("Unknown command. Try 'note', 'chord' or 'cc'.")
 
         except Exception as e:
-            print(f"Fout: {e}")
+            print(f"Error: {e}")
 
     fantom.close()
-    print("👋 Script beëindigd.")
+    print("👋 Script finished.")
