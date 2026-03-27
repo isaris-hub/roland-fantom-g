@@ -72,3 +72,7 @@ controller.all_notes_off()
 | `set_control(channel, control, value)` | Set a named CC parameter |
 | `all_notes_off(channel=None)` | Stop all notes (optionally per channel) |
 | `set_all_parts(volume, pan)` | Set volume and pan for all 16 channels |
+
+## MIDI files to start with
+- [Mutiopiaproject](https://www.mutopiaproject.org/index.html)
+- [Classical Archives](https://www.classicalarchives.com/)
